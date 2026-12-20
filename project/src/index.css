@@ -1,0 +1,26 @@
+.react-grid-item.react-grid-item > .react-resizable-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+}
+
+.cmg-grid .react-grid-item {
+  transition: transform 200ms ease, width 200ms ease, height 200ms ease;
+  border-radius: 0.75rem;
+}
+
+.cmg-grid .react-grid-item.react-draggable-dragging {
+  z-index: 30;
+  box-shadow: 0 12px 32px rgba(19, 20, 19, 0.18);
+}
+
+.cmg-grid .react-grid-placeholder {
+  background: rgba(61, 114, 196, 0.12);
+  border: 1.5px dashed rgba(61, 114, 196, 0.5);
+  border-radius: 0.75rem;
+  transition-duration: 150ms;
+}
+
+.cmg-grid .react-resizable-hide .react-resizable-handle {
+  display: none;
+}
