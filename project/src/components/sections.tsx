@@ -8,72 +8,20 @@ import type { Agent, ContentItem, Project, Task } from '@/lib/types';
 /* ---------- Departments ---------- */
 
 export function DepartmentsSection({ onDelegate }: { onDelegate: (dept: string) => void }) {
-  const depts = [
-    { name: 'Administration', lead: 'Dana Cavanagh', count: 4, focus: 'Executive support, records, compliance' },
-    { name: 'Marketing', lead: 'Marcus Lee', count: 6, focus: 'Brand, content, campaigns, social' },
-    { name: 'Operations', lead: 'Priya Nair', count: 9, focus: 'Delivery, staffing coordination, process' },
-    { name: 'IT and Tech', lead: 'Sofia Ortiz', count: 5, focus: 'Infrastructure, security, tooling' },
-    { name: 'Revenue Growth and Strategy', lead: 'Dana Cavanagh', count: 3, focus: 'Pipeline, partnerships, planning' },
-    { name: 'Staffing Services', lead: 'Alex Moore', count: 7, focus: 'Recruiting, placement, client staffing' },
-  ];
+  const departments = ['Administration', 'Marketing', 'Operations', 'IT and Tech', 'Revenue Growth and Strategy', 'Staffing Services'];
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {depts.map((d) => (
-        <Card key={d.name} className="p-4 flex flex-col">
-          <div className="flex items-start justify-between mb-2">
-            <div>
-              <h3 className="text-sm font-semibold text-charcoal-900">{d.name}</h3>
-              <p className="text-xs text-charcoal-400">{d.focus}</p>
-            </div>
-            <Layers size={16} className="text-blueprint-600 shrink-0" />
-          </div>
-          <div className="mt-auto pt-3 flex items-center justify-between border-t border-charcoal-100">
-            <div>
-              <p className="text-[11px] text-charcoal-400">Department lead</p>
-              <p className="text-sm text-charcoal-800">{d.lead}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-[11px] text-charcoal-400">Team</p>
-              <p className="text-sm text-charcoal-800">{d.count}</p>
-            </div>
-          </div>
-          <button type="button" onClick={() => onDelegate(d.name)}
-            className="mt-3 rounded-lg border border-blueprint-200 bg-blueprint-50 px-3 py-1.5 text-xs font-medium text-blueprint-700 hover:bg-blueprint-100 transition-colors">
-            Delegate to {d.lead.split(' ')[0]}
+      {departments.map((name) => (
+        <Card key={name} className="p-4">
+          <h3 className="text-sm font-semibold text-charcoal-900">{name}</h3>
+          <p className="mt-2 text-xs text-charcoal-500">Department structure and assignments have not been configured.</p>
+          <button type="button" onClick={() => onDelegate(name)}
+            className="mt-4 rounded-lg border border-blueprint-200 bg-blueprint-50 px-3 py-1.5 text-xs font-medium text-blueprint-700 hover:bg-blueprint-100 transition-colors">
+            View related tasks
           </button>
         </Card>
       ))}
     </div>
-  );
-}
-
-/* ---------- Devices ---------- */
-
-export function DevicesSection() {
-  const devices = [
-    { id: 'd1', name: 'CMG-EXEC-01', owner: 'Dana Cavanagh', type: 'Laptop', status: 'healthy', lastSeen: '12 min ago' },
-    { id: 'd2', name: 'CMG-MKT-04', owner: 'Marcus Lee', type: 'Laptop', status: 'healthy', lastSeen: '1 hr ago' },
-    { id: 'd3', name: 'CMG-OPS-07', owner: 'Priya Nair', type: 'Tablet', status: 'attention', lastSeen: '3 hrs ago' },
-    { id: 'd4', name: 'CMG-IT-02', owner: 'Sofia Ortiz', type: 'Workstation', status: 'healthy', lastSeen: '8 min ago' },
-    { id: 'd5', name: 'CMG-CONF-A', owner: 'Boardroom', type: 'Conference display', status: 'offline', lastSeen: '2 days ago' },
-    { id: 'd6', name: 'CMG-STF-11', owner: 'Alex Moore', type: 'Laptop', status: 'healthy', lastSeen: '26 min ago' },
-  ];
-  return (
-    <Card>
-      <CardHeader title="Managed Devices" icon={<Monitor size={16} />} subtitle="Placeholders until real device connections are configured" />
-      <ul className="divide-y divide-charcoal-100">
-        {devices.map((d) => (
-          <li key={d.id} className="flex items-center gap-3 px-4 py-3 hover:bg-cream-50 transition-colors">
-            <Monitor size={15} className="text-charcoal-400 shrink-0" />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-charcoal-800">{d.name}</p>
-              <p className="text-[11px] text-charcoal-400">{d.type} · {d.owner} · last seen {d.lastSeen}</p>
-            </div>
-            <StatusBadge status={d.status} />
-          </li>
-        ))}
-      </ul>
-    </Card>
   );
 }
 
