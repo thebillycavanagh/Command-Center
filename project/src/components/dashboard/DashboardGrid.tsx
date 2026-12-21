@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GridLayout, WidthProvider, type Layout } from 'react-grid-layout';
+import { GridLayout, type Layout, type LayoutItem } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import { Lock, Unlock, RotateCcw, Command } from 'lucide-react';
@@ -11,13 +11,13 @@ import { AgentBoardroom } from '@/components/dashboard/AgentBoardroom';
 import { Card, Loading } from '@/components/ui';
 
 const ReactGridLayout = GridLayout as unknown as React.ComponentType<{
-  layout: Layout[];
+  layout: Layout;
   cols: Record<number, number>;
   breakpoints: Record<number, string>;
   rowHeight: number;
   isDraggable: boolean;
   isResizable: boolean;
-  onLayoutChange: (layout: Layout[]) => void;
+  onLayoutChange: (layout: Layout) => void;
   draggableHandle: string;
   children: React.ReactNode;
   className?: string;
@@ -38,7 +38,7 @@ export const CARD_DEFS = [
 
 export type CardKey = (typeof CARD_DEFS)[number]['key'];
 
-function defaultLayout(): Layout[] {
+function defaultLayout(): Layout {
   return CARD_DEFS.map((c, i) => ({ i: c.key, x: (i % 2) * 2, y: Math.floor(i / 2) * 4, w: c.w, h: c.h, minW: c.minW }));
 }
 
@@ -55,7 +55,7 @@ interface DashboardGridProps {
 
 export function DashboardGrid({ tasks, projects, agents, activity, loading, errors, privateMode, onOpenBoardroom }: DashboardGridProps) {
   const [locked, setLocked] = useState(true);
-  const [layout, setLayout] = useState<Layout[] | null>(null);
+  const [layout, setLayout] = useState<Layout | null>(null);
   const [saving, setSaving] = useState(false);
   const saveTimer = useRef<number | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -69,7 +69,7 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
     }
     const load = async () => {
       const { data } = await supabase.from('dashboard_layout').select('layout').limit(1).maybeSingle();
-      const saved = (data?.layout as Layout[] | undefined) ?? [];
+      const saved = (data?.layout as Layout | undefined) ?? [];
       const keys = new Set(saved.map((l) => l.i));
       const merged = [...saved.filter((l) => CARD_DEFS.some((c) => c.key === l.i))];
       CARD_DEFS.forEach((c, i) => {
@@ -81,7 +81,7 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
     load();
   }, []);
 
-  const handleLayoutChange = (next: Layout[]) => {
+  const handleLayoutChange = (next: Layout) => {
     if (!mounted || locked || !supabaseConfigured) return;
     setLayout(next);
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
