@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from './supabase';
+import { supabase, supabaseConfigured } from './supabase';
 import type { ActivityEntry, Agent, AgendaEvent, ContentItem, Project, StickyNote, SortCategory, SortResult, Task } from './types';
 
 export function useAsync<T>(loader: () => Promise<T>, deps: unknown[] = []) {
@@ -10,6 +10,12 @@ export function useAsync<T>(loader: () => Promise<T>, deps: unknown[] = []) {
   loaderRef.current = loader;
 
   const run = useCallback(() => {
+    if (!supabaseConfigured) {
+      setData([] as T);
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     loaderRef.current()
