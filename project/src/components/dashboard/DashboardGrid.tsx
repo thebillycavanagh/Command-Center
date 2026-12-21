@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GridLayout, type Layout, type LayoutItem } from 'react-grid-layout';
+import { GridLayout, useContainerWidth, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import { Lock, Unlock, RotateCcw, Command } from 'lucide-react';
@@ -11,14 +11,12 @@ import { AgentBoardroom } from '@/components/dashboard/AgentBoardroom';
 import { Card, Loading } from '@/components/ui';
 
 const ReactGridLayout = GridLayout as unknown as React.ComponentType<{
+  width: number;
   layout: Layout;
-  cols: Record<number, number>;
-  breakpoints: Record<number, string>;
-  rowHeight: number;
-  isDraggable: boolean;
-  isResizable: boolean;
+  gridConfig: { cols: number; rowHeight: number };
+  dragConfig: { enabled: boolean; handle: string };
+  resizeConfig: { enabled: boolean };
   onLayoutChange: (layout: Layout) => void;
-  draggableHandle: string;
   children: React.ReactNode;
   className?: string;
 }>;
@@ -58,7 +56,7 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
   const [layout, setLayout] = useState<Layout | null>(null);
   const [saving, setSaving] = useState(false);
   const saveTimer = useRef<number | null>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const { width, containerRef, mounted: widthMounted } = useContainerWidth({ initialWidth: 1280 });
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -114,9 +112,6 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
     })();
   };
 
-  const cols = { lg: 4, md: 4, sm: 2, xs: 1, xxs: 1 };
-  const breakpoints = { lg: 1024, md: 768, sm: 560, xs: 400, xxs: 0 };
-
   const renderCard = (key: string) => {
     switch (key) {
       case 'priorities': return <TodaysPriorities tasks={tasks} loading={!!loading.tasks} error={errors.tasks ?? null} />;
@@ -133,10 +128,10 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
     }
   };
 
-  if (!layout) return <Loading label="Preparing dashboard…" />;
+  if (!layout || !widthMounted) return <Loading label="Preparing dashboard…" />;
 
   return (
-    <div ref={gridRef}>
+    <div ref={containerRef}>
       <div className="flex items-center justify-between mb-3 px-1">
         <p className="text-xs text-charcoal-400 flex items-center gap-1.5">
           <Command size={12} />
@@ -155,13 +150,11 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
         </div>
       </div>
       <ReactGridLayout
+        width={width}
         layout={layout}
-        cols={cols}
-        breakpoints={breakpoints}
-        rowHeight={28}
-        isDraggable={!locked}
-        isResizable={!locked}
-        draggableHandle=".grid-drag"
+        gridConfig={{ cols: width < 560 ? 1 : width < 768 ? 2 : 4, rowHeight: 28 }}
+        dragConfig={{ enabled: !locked, handle: ".grid-drag" }}
+        resizeConfig={{ enabled: !locked }}
         onLayoutChange={handleLayoutChange}
         className="cmg-grid"
       >
