@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bot, FileText, Layers, ClipboardList, CalendarDays, Monitor, Settings, ClipboardCheck, Upload, Eye, Pause, Play, FlaskConical, CheckCircle2, Rocket } from 'lucide-react';
+import { Bot, FileText, Layers, ClipboardList, CalendarDays, Monitor, Settings, ClipboardCheck, Upload, Eye, Pause, Play, FlaskConical, CheckCircle2, Rocket, Plus } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { updateAgentStatus, updateContentStatus, logActivity } from '@/lib/api';
 import { Card, CardHeader, Loading, ErrorState, EmptyState, StatusBadge, PriorityBadge, ProgressBar, formatDueDate } from '@/components/ui';
@@ -22,6 +22,17 @@ export function DepartmentsSection({ onDelegate }: { onDelegate: (dept: string) 
         </Card>
       ))}
     </div>
+  );
+}
+
+/* ---------- Devices ---------- */
+
+export function DevicesSection() {
+  return (
+    <Card>
+      <CardHeader title="Managed Devices" icon={<Monitor size={16} />} />
+      <EmptyState message="No devices have been registered in this workspace." />
+    </Card>
   );
 }
 
