@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GridLayout, useContainerWidth, type Layout } from 'react-grid-layout';
+import { GridLayout, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import { Lock, Unlock, RotateCcw, Command } from 'lucide-react';
@@ -56,7 +56,19 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
   const [layout, setLayout] = useState<Layout | null>(null);
   const [saving, setSaving] = useState(false);
   const saveTimer = useRef<number | null>(null);
-  const { width, containerRef, mounted: widthMounted } = useContainerWidth({ initialWidth: 1280 });
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(1280);
+
+  useEffect(() => {
+    const element = gridRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver((entries) => {
+      const measured = entries[0]?.contentRect.width;
+      if (measured && measured > 0) setWidth(measured);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -128,10 +140,10 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
     }
   };
 
-  if (!layout || !widthMounted) return <Loading label="Preparing dashboard…" />;
+  if (!layout) return <Loading label="Preparing dashboard…" />;
 
   return (
-    <div ref={containerRef}>
+    <div ref={gridRef}>
       <div className="flex items-center justify-between mb-3 px-1">
         <p className="text-xs text-charcoal-400 flex items-center gap-1.5">
           <Command size={12} />
