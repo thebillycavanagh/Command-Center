@@ -122,98 +122,37 @@ export function AgentCommandCard({ agents, loading, error, onOpenBoardroom }: { 
 }
 
 export function FinanceSnapshot() {
-  const rows = [
-    { label: 'Revenue MTD', value: '$182,400', delta: '+8.2%', up: true },
-    { label: 'Expenses MTD', value: '$96,150', delta: '+2.1%', up: false },
-    { label: 'Open invoices', value: '7', delta: '$23,800 outstanding', up: null },
-    { label: 'Runway', value: '14 mo', delta: 'stable', up: null },
-  ];
   return (
     <Card>
-      <CardHeader title="Finance Snapshot" icon={<Wallet size={16} />} subtitle="Placeholder figures until accounting connects" />
-      <div className="grid grid-cols-2 gap-px bg-charcoal-100">
-        {rows.map((r) => (
-          <div key={r.label} className="bg-white px-4 py-3">
-            <p className="text-[11px] text-charcoal-400">{r.label}</p>
-            <p className="text-lg font-semibold text-charcoal-900">{r.value}</p>
-            <p className={`text-[11px] ${r.up === true ? 'text-green-600' : r.up === false ? 'text-red-600' : 'text-charcoal-400'}`}>{r.delta}</p>
-          </div>
-        ))}
-      </div>
+      <CardHeader title="Finance Snapshot" icon={<Wallet size={16} />} />
+      <EmptyState message="No financial data is connected." />
     </Card>
   );
 }
 
 export function TimePlanner() {
-  const blocks = [
-    { label: 'Deep work', pct: 35 },
-    { label: 'Meetings', pct: 30 },
-    { label: 'Review & approvals', pct: 20 },
-    { label: 'Buffer', pct: 15 },
-  ];
-  const colors = ['bg-blueprint-500', 'bg-gold-400', 'bg-charcoal-500', 'bg-charcoal-200'];
   return (
     <Card>
-      <CardHeader title="Time Planner" icon={<Clock3 size={16} />} subtitle="How today is allocated" />
-      <div className="p-4 space-y-3">
-        <div className="flex h-3 w-full overflow-hidden rounded-full">
-          {blocks.map((b, i) => (
-            <div key={b.label} className={colors[i]} style={{ width: `${b.pct}%` }} />
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-1.5">
-          {blocks.map((b, i) => (
-            <div key={b.label} className="flex items-center gap-1.5 text-xs text-charcoal-600">
-              <span className={`h-2 w-2 rounded-full ${colors[i]}`} /> {b.label} · {b.pct}%
-            </div>
-          ))}
-        </div>
-      </div>
+      <CardHeader title="Time Planner" icon={<Clock3 size={16} />} />
+      <EmptyState message="No time blocks have been scheduled." />
     </Card>
   );
 }
 
 export function QuickArticles() {
-  const drafts = [
-    { title: 'Five delegation habits for busy executives', stage: 'In review' },
-    { title: 'Q1 outlook: where staffing demand is heading', stage: 'Outline' },
-    { title: 'Client spotlight: Riley Group', stage: 'Approved' },
-  ];
   return (
     <Card>
       <CardHeader title="Quick Articles" icon={<Newspaper size={16} />} />
-      <ul className="divide-y divide-charcoal-100">
-        {drafts.map((d) => (
-          <li key={d.title} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-cream-50 transition-colors">
-            <FileDown size={13} className="text-charcoal-400 shrink-0" />
-            <span className="text-sm text-charcoal-800 truncate flex-1 min-w-0">{d.title}</span>
-            <StatusBadge status={d.stage === 'Approved' ? 'approved' : d.stage === 'In review' ? 'in_review' : 'draft'} />
-          </li>
-        ))}
-      </ul>
+      <EmptyState message="No content items are available yet." />
     </Card>
   );
 }
 
 export function LearningDev() {
-  const items = [
-    { name: 'Executive negotiation series', progress: 60 },
-    { name: 'AI operations certification', progress: 25 },
-  ];
   return (
     <Card>
       <CardHeader title="Learning & Development" icon={<GraduationCap size={16} />} />
-      <div className="p-4 space-y-3">
-        {items.map((i) => (
-          <div key={i.name}>
-            <div className="flex justify-between text-xs mb-1">
-              <span className="text-charcoal-700">{i.name}</span>
-              <span className="text-charcoal-400">{i.progress}%</span>
-            </div>
-            <ProgressBar value={i.progress} />
-          </div>
-        ))}
-      </div>
+      <EmptyState message="No learning plans have been added." />
     </Card>
   );
 }
