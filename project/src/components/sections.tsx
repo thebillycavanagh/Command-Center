@@ -54,7 +54,7 @@ export function SettingsSection() {
         </div>
       </Card>
       <Card>
-        <CardHeader title="Integrations & Connections" icon={<Layers size={16} />} subtitle="Future connection settings — placeholders for now" />
+        <CardHeader title="Integrations & Connections" icon={<Layers size={16} />} subtitle="Connection status" />
         <ul className="divide-y divide-charcoal-100">
           {integrations.map((i) => (
             <li key={i} className="flex items-center justify-between px-4 py-2.5">
