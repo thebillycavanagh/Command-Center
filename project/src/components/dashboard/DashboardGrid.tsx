@@ -3,7 +3,7 @@ import { GridLayout, WidthProvider, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import { Lock, Unlock, RotateCcw, Command } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseConfigured } from '@/lib/supabase';
 import type { ActivityEntry, Agent, Project, Task } from '@/lib/types';
 import { logActivity } from '@/lib/api';
 import { TodaysPriorities, ProjectTrackerCard, QuickActions, RecentActivity, AgentCommandCard, FinanceSnapshot, TimePlanner, QuickArticles, LearningDev, LaunchChain } from '@/components/dashboard/Cards';
@@ -60,6 +60,11 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    if (!supabaseConfigured) {
+      setLayout(defaultLayout());
+      setMounted(true);
+      return;
+    }
     const load = async () => {
       const { data } = await supabase.from('dashboard_layout').select('layout').limit(1).maybeSingle();
       const saved = (data?.layout as Layout[] | undefined) ?? [];
@@ -75,7 +80,7 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
   }, []);
 
   const handleLayoutChange = (next: Layout[]) => {
-    if (!mounted || locked) return;
+    if (!mounted || locked || !supabaseConfigured) return;
     setLayout(next);
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(async () => {
@@ -93,6 +98,7 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
 
   const resetLayout = () => {
     const fresh = defaultLayout();
+    if (!supabaseConfigured) { setLayout(fresh); return; }
     setLayout(fresh);
     logActivity('You', 'reset the dashboard layout', 'Dashboard');
     const payload = fresh.map((l) => ({ i: l.i, x: l.x, y: l.y, w: l.w, h: l.h }));
