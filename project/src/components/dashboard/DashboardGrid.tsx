@@ -8,6 +8,7 @@ import type { ActivityEntry, Agent, Project, Task } from '@/lib/types';
 import { logActivity } from '@/lib/api';
 import { TodaysPriorities, ProjectTrackerCard, QuickActions, RecentActivity, AgentCommandCard, FinanceSnapshot, TimePlanner, QuickArticles, LearningDev, LaunchChain } from '@/components/dashboard/Cards';
 import { AgentBoardroom } from '@/components/dashboard/AgentBoardroom';
+import { Card, Loading } from '@/components/ui';
 
 const ReactGridLayout = GridLayout as unknown as React.ComponentType<{
   layout: Layout[];
@@ -19,6 +20,7 @@ const ReactGridLayout = GridLayout as unknown as React.ComponentType<{
   onLayoutChange: (layout: Layout[]) => void;
   draggableHandle: string;
   children: React.ReactNode;
+  className?: string;
 }>;
 
 export const CARD_DEFS = [
