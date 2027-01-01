@@ -98,7 +98,7 @@ function App() {
       case 'shift-log': return <ShiftLogPanel />;
       case 'devices': return <DevicesSection />;
       case 'settings': return <SettingsSection />;
-      case 'boardroom': return <AgentBoardroom agents={agents.data ?? []} />;
+      case 'boardroom': return <AgentBoardroom agents={agents.data ?? []} loading={agents.loading} error={agents.error} onRetry={agents.reload} />;
       default: return <EmptyState message="Choose a section from the navigation." />;
     }
   };

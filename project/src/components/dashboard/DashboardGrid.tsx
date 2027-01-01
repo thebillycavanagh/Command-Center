@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GridLayout, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
@@ -21,7 +21,7 @@ const ReactGridLayout = GridLayout as unknown as React.ComponentType<{
   className?: string;
 }>;
 
-export const CARD_DEFS = [
+const CARD_DEFS = [
   { key: 'priorities', title: "Today's Priorities", w: 2, minW: 2, h: 4 },
   { key: 'tracker', title: 'Project Tracker', w: 2, minW: 2, h: 5 },
   { key: 'actions', title: 'Quick Actions', w: 1, minW: 1, h: 3 },
