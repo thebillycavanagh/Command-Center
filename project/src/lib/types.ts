@@ -16,6 +16,7 @@ export interface Task {
   status: 'current' | 'overdue' | 'upcoming' | 'done';
   due_date: string | null;
   duration_minutes: number | null;
+  priority_override?: 'high' | 'normal' | 'low' | null;
   category: string | null;
 }
 

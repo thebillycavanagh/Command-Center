@@ -14,6 +14,7 @@ import {
 } from '@/lib/api';
 import { supabaseConfigured } from '@/lib/supabase';
 import type { Agent } from '@/lib/types';
+import { TaskPriorityProvider } from '@/components/TaskPriority';
 
 type Page = 'overview' | 'projects' | 'tasks' | 'content' | 'agents' | 'factory' | 'departments' | 'calendar' | 'shift-log' | 'devices' | 'settings' | 'boardroom';
 
@@ -71,7 +72,7 @@ function App() {
             <DashboardGrid tasks={tasks.data} projects={projects.data} agents={agents.data} activity={activity.data}
               loading={{ tasks: tasks.loading, projects: projects.loading, agents: agents.loading, activity: activity.loading }}
               errors={{ tasks: tasks.error, projects: projects.error, agents: agents.error, activity: activity.error }}
-              privateMode={privateMode} onOpenBoardroom={() => go('boardroom')} />
+              privateMode={privateMode} onOpenBoardroom={() => go('boardroom')} onOpenTasks={() => go('tasks')} />
             <div className="grid gap-4 xl:grid-cols-2">
               <ThoughtSorter />
               <Card className="p-4">
@@ -89,7 +90,7 @@ function App() {
           </div>
         );
       case 'projects': return <ProjectsSection projects={projects.data ?? []} tasks={tasks.data ?? []} loading={projects.loading} error={projects.error} />;
-      case 'tasks': return <TasksSection tasks={tasks.data ?? []} loading={tasks.loading} error={tasks.error} />;
+      case 'tasks': return <TasksSection tasks={tasks.data ?? []} loading={tasks.loading} error={tasks.error} reload={tasks.reload} />;
       case 'content': return <ContentSection items={content.data ?? []} reload={content.reload} loading={content.loading} error={content.error} />;
       case 'agents': return <AgentDirectory agents={agents.data ?? []} onPreview={setSelectedAgent} onOpen={setSelectedAgent} />;
       case 'factory': return <AgentFactory agents={agents.data ?? []} reload={agents.reload} />;
@@ -105,6 +106,7 @@ function App() {
 
   const groups = ['Workspace', 'AI Operations', 'Administration'];
   return (
+    <TaskPriorityProvider events={agenda.data ?? []}>
     <div className="min-h-screen bg-cream-100 text-charcoal-900">
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-charcoal-200 bg-white transition-transform lg:translate-x-0 ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex h-16 items-center gap-3 border-b border-charcoal-100 px-5">
@@ -161,6 +163,7 @@ function App() {
         </Card>
       </div>}
     </div>
+    </TaskPriorityProvider>
   );
 }
 
