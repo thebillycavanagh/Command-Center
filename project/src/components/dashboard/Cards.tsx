@@ -1,4 +1,4 @@
-import { ClipboardList, FolderKanban, Zap, Activity, Bot, Wallet, Clock3, Newspaper, GraduationCap, Link2, FileDown } from 'lucide-react';
+import { ClipboardList, FolderKanban, Zap, Activity, Bot, Wallet, Clock3, Newspaper, GraduationCap, Link2 } from 'lucide-react';
 import type { Task, Project, ActivityEntry, Agent } from '@/lib/types';
 import { Card, CardHeader, Loading, ErrorState, EmptyState, PriorityBadge, ProgressBar, StatusBadge, formatDueDate } from '@/components/ui';
 
