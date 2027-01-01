@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GridLayout, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
@@ -6,7 +6,8 @@ import { Lock, Unlock, RotateCcw, Command } from 'lucide-react';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 import type { ActivityEntry, Agent, Project, Task } from '@/lib/types';
 import { logActivity } from '@/lib/api';
-import { TodaysPriorities, ProjectTrackerCard, QuickActions, RecentActivity, AgentCommandCard, FinanceSnapshot, TimePlanner, QuickArticles, LearningDev, LaunchChain } from '@/components/dashboard/Cards';
+import { TodaysPriorities, ProjectTrackerCard, QuickActions, RecentActivity, AgentCommandCard, FinanceSnapshot, QuickArticles, LearningDev, LaunchChain } from '@/components/dashboard/Cards';
+import { TimePlanner } from '@/components/dashboard/TimePlanner';
 import { AgentBoardroom } from '@/components/dashboard/AgentBoardroom';
 import { Card, Loading } from '@/components/ui';
 
@@ -28,7 +29,7 @@ export const CARD_DEFS = [
   { key: 'activity', title: 'Recent Activity', w: 2, minW: 2, h: 4 },
   { key: 'agents', title: 'AI Agent Command Center', w: 2, minW: 2, h: 4 },
   { key: 'finance', title: 'Finance Snapshot', w: 2, minW: 2, h: 3 },
-  { key: 'time', title: 'Time Planner', w: 2, minW: 2, h: 3 },
+  { key: 'time', title: 'Time Planner', w: 2, minW: 2, h: 13 },
   { key: 'articles', title: 'Quick Articles', w: 2, minW: 2, h: 4 },
   { key: 'learning', title: 'Learning & Development', w: 2, minW: 2, h: 3 },
   { key: 'chain', title: 'Agent Launch Chain', w: 2, minW: 2, h: 4 },
@@ -49,9 +50,10 @@ interface DashboardGridProps {
   errors: Record<string, string | null>;
   privateMode: boolean;
   onOpenBoardroom: () => void;
+  onOpenTasks?: () => void;
 }
 
-export function DashboardGrid({ tasks, projects, agents, activity, loading, errors, privateMode, onOpenBoardroom }: DashboardGridProps) {
+export function DashboardGrid({ tasks, projects, agents, activity, loading, errors, privateMode, onOpenBoardroom, onOpenTasks }: DashboardGridProps) {
   const [locked, setLocked] = useState(true);
   const [layout, setLayout] = useState<Layout | null>(null);
   const [saving, setSaving] = useState(false);
@@ -81,7 +83,16 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
       const { data } = await supabase.from('dashboard_layout').select('layout').limit(1).maybeSingle();
       const saved = (data?.layout as Layout | undefined) ?? [];
       const keys = new Set(saved.map((l) => l.i));
-      const merged = [...saved.filter((l) => CARD_DEFS.some((c) => c.key === l.i))];
+      const merged = saved.filter((l) => CARD_DEFS.some((c) => c.key === l.i)).map((l) => ({ ...l }));
+      // Enlarge planner cards saved before the card became interactive.
+      const planner = merged.find((l) => l.i === 'time');
+      if (planner && planner.h < 6) {
+        const delta = 13 - planner.h;
+        merged.forEach((l) => {
+          if (l !== planner && l.y > planner.y) l.y += delta;
+        });
+        planner.h = 13;
+      }
       CARD_DEFS.forEach((c, i) => {
         if (!keys.has(c.key)) merged.push({ i: c.key, x: (i % 2) * 2, y: 100 + i * 4, w: c.w, h: c.h, minW: c.minW });
       });
@@ -132,7 +143,7 @@ export function DashboardGrid({ tasks, projects, agents, activity, loading, erro
       case 'activity': return <RecentActivity entries={activity} loading={!!loading.activity} error={errors.activity ?? null} />;
       case 'agents': return <AgentCommandCard agents={agents} loading={!!loading.agents} error={errors.agents ?? null} onOpenBoardroom={onOpenBoardroom} />;
       case 'finance': return privateMode ? <Card className="p-6 text-center text-sm text-charcoal-400">Hidden in client-facing view</Card> : <FinanceSnapshot />;
-      case 'time': return <TimePlanner />;
+      case 'time': return <TimePlanner onOpenTasks={onOpenTasks} />;
       case 'articles': return <QuickArticles />;
       case 'learning': return <LearningDev />;
       case 'chain': return <LaunchChain agents={agents} />;

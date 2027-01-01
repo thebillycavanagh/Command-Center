@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { X, Mic, MicOff, Minus, Users } from 'lucide-react';
+import { useState } from 'react';
+import { X, Minus, Users } from 'lucide-react';
 import type { Agent } from '@/lib/types';
 
 interface BoardroomProps {

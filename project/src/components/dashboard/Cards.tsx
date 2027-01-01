@@ -1,25 +1,44 @@
-import { ClipboardList, FolderKanban, Zap, Activity, Bot, Wallet, Clock3, Newspaper, GraduationCap, Link2, FileDown } from 'lucide-react';
+import { useState } from 'react';
+import { TaskPriorityBadge } from '@/components/TaskPriority';
+import { useTaskPriority } from '@/components/taskPriorityContext';
+import { ClipboardList, FolderKanban, Zap, Activity, Bot, Wallet, Newspaper, GraduationCap, Link2 } from 'lucide-react';
 import type { Task, Project, ActivityEntry, Agent } from '@/lib/types';
-import { Card, CardHeader, Loading, ErrorState, EmptyState, PriorityBadge, ProgressBar, StatusBadge, formatDueDate } from '@/components/ui';
+import { Card, CardHeader, Loading, ErrorState, EmptyState, ProgressBar, StatusBadge, formatDueDate } from '@/components/ui';
 
 export function TodaysPriorities({ tasks, loading, error }: { tasks: Task[] | null; loading: boolean; error: string | null }) {
-  const top = (tasks ?? []).filter((t) => t.status !== 'done').slice(0, 5);
+  const [pushBack, setPushBack] = useState(false);
+  const { getPriority } = useTaskPriority();
+  const open = (tasks ?? []).filter((t) => t.status !== 'done');
+  const deferrable = open.filter((t) => getPriority(t).level === 'low');
+  const top = pushBack ? deferrable : open.slice(0, 5);
   return (
-    <Card>
+    <Card className="flex flex-col overflow-hidden">
       <CardHeader title="Today's Priorities" icon={<ClipboardList size={16} />} />
-      {loading ? <Loading /> : error ? <ErrorState message={error} /> : top.length === 0 ? <EmptyState message="No open tasks. Clear runway." /> : (
+      <div className="flex items-center gap-1.5 border-b border-charcoal-100 px-4 py-1.5" role="group" aria-label="Dashboard task filter">
+        <button type="button" aria-pressed={!pushBack} onClick={() => setPushBack(false)}
+          className={'rounded-full px-2.5 py-1 text-[11px] font-medium ' + (!pushBack ? 'bg-charcoal-900 text-cream-100' : 'text-charcoal-500 hover:bg-charcoal-50')}>
+          Open tasks
+        </button>
+        <button type="button" aria-pressed={pushBack} onClick={() => setPushBack(true)}
+          className={'rounded-full px-2.5 py-1 text-[11px] font-medium ' + (pushBack ? 'bg-gold-100 text-gold-800' : 'text-charcoal-500 hover:bg-charcoal-50')}>
+          Can push back ({deferrable.length})
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+      {loading ? <Loading /> : error ? <ErrorState message={error} /> : top.length === 0 ? <EmptyState message={pushBack ? 'No open tasks can be pushed back right now.' : 'No open tasks. Clear runway.'} /> : (
         <ul className="divide-y divide-charcoal-100">
           {top.map((t) => (
-            <li key={t.id} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-cream-50 transition-colors">
-              <PriorityBadge priority={t.priority} />
-              <span className="text-sm text-charcoal-800 truncate flex-1 min-w-0">{t.title}</span>
-              <span className={`text-[11px] shrink-0 ${t.status === 'overdue' ? 'text-red-600 font-medium' : 'text-charcoal-400'}`}>
+            <li key={t.id} className="flex flex-wrap items-center gap-2.5 px-4 py-2.5 hover:bg-cream-50 transition-colors">
+              <TaskPriorityBadge task={t} />
+              <span className="text-sm text-charcoal-800 truncate flex-1 min-w-[100px]">{t.title}</span>
+              <span className={'text-[11px] shrink-0 ' + (t.status === 'overdue' ? 'text-red-600 font-medium' : 'text-charcoal-400')}>
                 {formatDueDate(t.due_date)}
               </span>
             </li>
           ))}
         </ul>
       )}
+      </div>
     </Card>
   );
 }
@@ -126,15 +145,6 @@ export function FinanceSnapshot() {
     <Card>
       <CardHeader title="Finance Snapshot" icon={<Wallet size={16} />} />
       <EmptyState message="No financial data is connected." />
-    </Card>
-  );
-}
-
-export function TimePlanner() {
-  return (
-    <Card>
-      <CardHeader title="Time Planner" icon={<Clock3 size={16} />} />
-      <EmptyState message="No time blocks have been scheduled." />
     </Card>
   );
 }

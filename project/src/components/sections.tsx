@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Bot, FileText, Layers, ClipboardList, CalendarDays, Monitor, Settings, ClipboardCheck, Upload, Eye, Pause, Play, FlaskConical, CheckCircle2, Rocket, Plus } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useTaskPriority } from '@/components/taskPriorityContext';
+import { TaskPriorityBadge, TaskPriorityEditor } from '@/components/TaskPriority';
+import { NewTaskForm, TaskEstimateEditor } from '@/components/TaskEstimates';
 import { updateAgentStatus, updateContentStatus, logActivity } from '@/lib/api';
-import { Card, CardHeader, Loading, ErrorState, EmptyState, StatusBadge, PriorityBadge, ProgressBar, formatDueDate } from '@/components/ui';
+import { Card, CardHeader, Loading, ErrorState, EmptyState, StatusBadge, ProgressBar, formatDueDate } from '@/components/ui';
 import type { Agent, ContentItem, Project, Task } from '@/lib/types';
 
 /* ---------- Departments ---------- */
@@ -414,7 +417,7 @@ export function ProjectsSection({ projects, tasks, loading, error }: { projects:
                     <ul className="space-y-1.5">
                       {related.map((t) => (
                         <li key={t.id} className="flex items-center gap-2 text-sm text-charcoal-700">
-                          <PriorityBadge priority={t.priority} /> {t.title}
+                          <TaskPriorityBadge task={t} /> {t.title}
                         </li>
                       ))}
                     </ul>
@@ -432,13 +435,14 @@ export function ProjectsSection({ projects, tasks, loading, error }: { projects:
 
 /* ---------- Tasks ---------- */
 
-export function TasksSection({ tasks, loading, error }: { tasks: Task[]; loading: boolean; error: string | null }) {
-  const [filter, setFilter] = useState<'all' | Task['status']>('all');
+export function TasksSection({ tasks, loading, error, reload }:  { tasks: Task[]; loading: boolean; error: string | null; reload?: () => void }) {
+  const [filter, setFilter] = useState<'all' | 'pushback' | Task['status']>('all');
+  const { getPriority } = useTaskPriority();
   if (loading) return <Card className="p-8"><Loading /></Card>;
   if (error) return <Card><ErrorState message={error} /></Card>;
-  const shown = filter === 'all' ? tasks : tasks.filter((t) => t.status === filter);
-  const filters: { key: 'all' | Task['status']; label: string }[] = [
-    { key: 'all', label: 'All' }, { key: 'current', label: 'Current' }, { key: 'overdue', label: 'Overdue' }, { key: 'upcoming', label: 'Upcoming' },
+  const shown = filter === 'all' ? tasks : filter === 'pushback' ? tasks.filter((t) => t.status !== 'done' && getPriority(t).level === 'low') : tasks.filter((t) => t.status === filter);
+  const filters: { key: 'all' | 'pushback' | Task['status']; label: string }[] = [
+    { key: 'all', label: 'All' }, { key: 'current', label: 'Current' }, { key: 'overdue', label: 'Overdue' }, { key: 'upcoming', label: 'Upcoming' }, { key: 'pushback', label: 'Can push back' },
   ];
   return (
     <Card>
@@ -450,15 +454,18 @@ export function TasksSection({ tasks, loading, error }: { tasks: Task[]; loading
             {f.label}
           </button>
         ))}
+        <NewTaskForm onSaved={reload} />
       </div>
       <ul className="divide-y divide-charcoal-100">
         {shown.map((t) => (
           <li key={t.id} className="flex items-center gap-3 px-4 py-3 hover:bg-cream-50 transition-colors flex-wrap">
-            <PriorityBadge priority={t.priority} />
+            <TaskPriorityBadge task={t} />
             <div className="min-w-0 flex-1">
               <p className="text-sm text-charcoal-800 truncate">{t.title}</p>
-              <p className="text-[11px] text-charcoal-400">{t.owner} · {t.project ?? 'No project'} · {t.duration_minutes ?? '—'} min</p>
+              <p className="text-[11px] text-charcoal-400">{t.owner} · {t.project ?? 'No project'}</p>
             </div>
+            <TaskPriorityEditor task={t} onSaved={reload} />
+            <TaskEstimateEditor task={t} onSaved={reload} />
             <span className={`text-xs shrink-0 ${t.status === 'overdue' ? 'text-red-600 font-medium' : 'text-charcoal-400'}`}>{formatDueDate(t.due_date)}</span>
             <StatusBadge status={t.status} />
           </li>
@@ -468,6 +475,7 @@ export function TasksSection({ tasks, loading, error }: { tasks: Task[]; loading
     </Card>
   );
 }
+
 
 /* ---------- Content ---------- */
 
